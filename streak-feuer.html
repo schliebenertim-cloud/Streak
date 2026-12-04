@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Streak-Feuer</title>
+<style>
+:root{color-scheme:dark;--orange:#ff7628;--gold:#ffd36a;--red:#e83b18}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#08090e;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{min-height:100vh;display:grid;place-items:center;overflow:hidden;padding:20px;background:radial-gradient(ellipse at 50% 62%,#47200f 0%,#1d1112 35%,#0b0c13 72%,#07080c 100%)}
+.app{width:min(100%,650px);position:relative;text-align:center;isolation:isolate}
+.app:before{content:"";position:absolute;z-index:-1;left:50%;top:48%;width:min(85vw,540px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ff5b1c20 0%,#ff4b1010 42%,transparent 70%);filter:blur(16px);animation:pulsieren 2.2s ease-in-out infinite}
+.zahl{font-size:clamp(90px,23vw,180px);font-weight:950;line-height:1.04;letter-spacing:-.075em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#fff;text-shadow:0 0 12px #fff8,0 0 35px #ff8a36,0 0 75px #ff4b20;transition:transform .12s}
+.zahl.puls{transform:scale(1.055)}
+.flammenszene{height:clamp(125px,25vw,190px);position:relative;display:grid;place-items:center;margin-bottom:3px}
+.flammenszene:before{content:"";position:absolute;bottom:5px;width:210px;height:65px;border-radius:50%;background:#ff541b55;filter:blur(30px);animation:glut 1s ease-in-out infinite alternate}
+.flammenschicht{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:110px;height:145px;transform-origin:50% 100%;filter:drop-shadow(0 0 12px #ff5b20) drop-shadow(0 0 30px #ff3b18);animation:flamme .65s ease-in-out infinite alternate}
+.flammenschicht.zwei{width:77px;height:111px;bottom:9px;animation:flamme2 .48s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px #ffb13b)}
+.flammenschicht.drei{width:43px;height:77px;bottom:9px;animation:flamme3 .38s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px #fff0a8)}
+.flammenschicht svg{width:100%;height:100%;overflow:visible}
+.eingabe{display:flex;justify-content:center;gap:10px;margin:35px auto 0;max-width:370px;transition:opacity .25s,transform .25s}
+.eingabe input{width:100%;min-width:0;height:58px;border:1px solid #8a4829;border-radius:15px;background:#17151a;color:#fff;text-align:center;font-size:23px;font-weight:750;outline:none;box-shadow:inset 0 0 18px #ff69200b}
+.eingabe input:focus{border-color:#ff9a4a;box-shadow:0 0 0 3px #ff8a4333,0 0 25px #ff762822}
+.eingabe button{width:64px;flex:none;border:0;border-radius:15px;background:linear-gradient(145deg,#ffc15c,#ff6b25 55%,#d92b16);color:#fff;font-size:28px;font-weight:900;cursor:pointer;box-shadow:0 5px 25px #e7461955}
+.eingabe.weg{opacity:0;transform:translateY(12px);pointer-events:none;position:absolute;left:0;right:0;visibility:hidden}
+.hinweis{height:22px;margin-top:17px;color:#d7a17c;font-size:12px;letter-spacing:.13em;text-transform:uppercase;opacity:.8}
+.partikel{position:fixed;left:var(--x);top:var(--y);font-size:var(--g);pointer-events:none;z-index:5;filter:drop-shadow(0 0 9px #ff692a);animation:aufstieg var(--d) cubic-bezier(.15,.65,.3,1) forwards}
+.blitz{position:fixed;inset:0;z-index:4;pointer-events:none;background:#fff;opacity:0}
+.blitz.aktiv{animation:blitz .55s ease-out}
+@keyframes flamme{0%{transform:translateX(-50%) rotate(-7deg) scale(.91,.96)}100%{transform:translateX(-50%) rotate(7deg) scale(1.08,1.04)}}
+@keyframes flamme2{0%{transform:translateX(-50%) rotate(8deg) scale(.92,.9)}100%{transform:translateX(-50%) rotate(-8deg) scale(1.1,1.08)}}
+@keyframes flamme3{0%{transform:translateX(-50%) scale(.88,1)}100%{transform:translateX(-50%) scale(1.12,1.1)}}
+@keyframes glut{to{opacity:.55;transform:scale(1.25)}}
+@keyframes pulsieren{50%{opacity:.55;transform:translate(-50%,-50%) scale(1.14)}}
+@keyframes aufstieg{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0) rotate(var(--drehen))}}
+@keyframes blitz{0%{opacity:0}12%{opacity:.2}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:2s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <div class="flammenszene" aria-hidden="true">
+    <div class="flammenschicht"><svg viewBox="0 0 100 140"><path fill="#ff4b18" d="M51 2C58 31 94 43 88 88c-4 31-23 48-40 48S7 119 10 88C13 60 32 48 34 22c14 14 15 26 15 35C62 38 57 19 51 2Z"/></svg></div>
+    <div class="flammenschicht zwei"><svg viewBox="0 0 100 140"><path fill="#ff9b27" d="M51 2C58 31 94 43 88 88c-4 31-23 48-40 48S7 119 10 88C13 60 32 48 34 22c14 14 15 26 15 35C62 38 57 19 51 2Z"/></svg></div>
+    <div class="flammenschicht drei"><svg viewBox="0 0 100 140"><path fill="#fff0a0" d="M51 2C58 31 94 43 88 88c-4 31-23 48-40 48S7 119 10 88C13 60 32 48 34 22c14 14 15 26 15 35C62 38 57 19 51 2Z"/></svg></div>
+  </div>
+  <div class="zahl" id="zahl" aria-live="polite">0</div>
+  <form class="eingabe" id="formular"><input id="wert" type="number" min="1" max="1000000000" step="1" placeholder="Zahl eingeben" aria-label="Zahl eingeben" required><button type="submit" aria-label="Bestätigen">↑</button></form>
+  <div class="hinweis" id="hinweis">Zahl eingeben · Enter · Leertaste</div>
+</main>
+<div class="blitz" id="blitz" aria-hidden="true"></div>
+<script>
+(()=>{
+ const zahl=document.getElementById('zahl'),feld=document.getElementById('wert'),formular=document.getElementById('formular'),hinweis=document.getElementById('hinweis'),blitz=document.getElementById('blitz');
+ let aktuell=0,zuwachs=null,bereit=false,laeuft=false,frame=0,zeitgeber=null;
+ const format=n=>Math.round(n).toLocaleString('de-DE');
+ function partikel(anzahl=24){for(let i=0;i<anzahl;i++){const p=document.createElement('span');p.className='partikel';p.textContent=['✦','✧','🔥','◆','•'][Math.floor(Math.random()*5)];p.style.setProperty('--x',(20+Math.random()*60)+'vw');p.style.setProperty('--y',(48+Math.random()*38)+'vh');p.style.setProperty('--g',(10+Math.random()*23)+'px');p.style.setProperty('--dx',(Math.random()*260-130)+'px');p.style.setProperty('--dy',(-130-Math.random()*390)+'px');p.style.setProperty('--d',(1+Math.random()*1.5)+'s');p.style.setProperty('--drehen',(Math.random()*300-150)+'deg');document.body.appendChild(p);setTimeout(()=>p.remove(),2700)}}
+ function pulse(){zahl.classList.add('puls');setTimeout(()=>zahl.classList.remove('puls'),130)}
+ function zaehlen(){if(!bereit||laeuft||zuwachs===null)return;bereit=false;laeuft=true;const start=aktuell,ziel=start+zuwachs,diff=ziel-start;const dauer=Math.min(9000,Math.max(1800,Math.log10(diff+1)*1900));const beginn=performance.now();partikel(35);blitz.classList.remove('aktiv');void blitz.offsetWidth;blitz.classList.add('aktiv');hinweis.textContent='';
+ function schritt(t){const fort=Math.min(1,(t-beginn)/dauer);const ease=1-Math.pow(1-fort,4);const neu=Math.round(start+diff*ease);if(neu!==aktuell){aktuell=neu;zahl.textContent=format(aktuell);if(Math.random()<.14)partikel(2);if(Math.random()<.12)pulse()}if(fort<1)frame=requestAnimationFrame(schritt);else{aktuell=ziel;zahl.textContent=format(aktuell);laeuft=false;frame=0;partikel(65);pulse();hinweis.textContent='ESC · neue Zahl eingeben'}}
+ frame=requestAnimationFrame(schritt);
+ }
+ function zurEingabe(){if(frame)cancelAnimationFrame(frame);frame=0;laeuft=false;bereit=false;zuwachs=null;formular.classList.remove('weg');feld.value='';hinweis.textContent='Zahl eingeben · Enter · Leertaste';setTimeout(()=>feld.focus(),30)}
+ formular.addEventListener('submit',e=>{e.preventDefault();const raw=feld.value.trim(),n=Number(raw);if(!raw||!Number.isSafeInteger(n)||n<1||n>1000000000){feld.focus();return}zuwachs=n;bereit=true;formular.classList.add('weg');feld.blur();hinweis.textContent='LEERTASTE · FEUER FREI';});
+ document.addEventListener('keydown',e=>{if(e.code==='Escape'){e.preventDefault();zurEingabe();return}if(e.code==='Space'&&bereit){e.preventDefault();zaehlen()}});
+})();
+</script>
+</body>
+</html>
